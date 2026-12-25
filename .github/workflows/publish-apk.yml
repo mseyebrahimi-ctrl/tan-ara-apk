@@ -1,0 +1,27 @@
+name: publish-apk
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        required: true
+      tag:
+        required: true
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and extract
+        env:
+          URL: ${{ inputs.url }}
+        run: |
+          curl -sSL "$URL" -o a.zip
+          unzip -o a.zip -d a
+          find a -name app-release.apk -print
+      - name: Upload asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK=$(find a -name app-release.apk | head -1)
+          gh release upload "${{ inputs.tag }}" "$APK" --clobber --repo ${{ github.repository }}
